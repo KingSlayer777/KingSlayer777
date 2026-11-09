@@ -1,0 +1,16 @@
+# Copy to brands/<your-slug>.yaml and edit. One file per brand.
+name: Example Store
+kind: own              # own | client | affiliate (affiliate posts get #ad automatically)
+store_url: https://example-store.com
+voice: Friendly, confident, plain-spoken. Short sentences. No hype words.
+audience: Busy commuters and travellers aged 25-45 who want gear that just works.
+offers:
+  - Free shipping over $50
+banned_claims:
+  - lifetime warranty
+platforms: [tiktok, instagram, facebook, youtube]
+videos_per_day: 2
+post_times_utc: ["17:00", "23:00"]
+discount_percent: 10
+brand_color: "#14213D"
+text_color: "#FFFFFF"
