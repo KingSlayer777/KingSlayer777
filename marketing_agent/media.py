@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import subprocess
+import sys
 import textwrap
 from pathlib import Path
 
@@ -32,10 +33,18 @@ def duration(path: Path) -> float:
 
 
 class Voice:
-    def __init__(self, api_key: str, voice_id: str, dry_run: bool):
-        self.api_key, self.voice_id, self.dry_run = api_key, voice_id, dry_run
+    """Voiceover backends: Piper (free, runs locally), ElevenLabs (paid), or silent placeholder."""
+
+    def __init__(self, api_key: str, voice_id: str, dry_run: bool, piper_model: str = ""):
+        self.api_key, self.voice_id, self.dry_run, self.piper_model = api_key, voice_id, dry_run, piper_model
 
     def speak(self, text: str, out: Path) -> Path:
+        if self.piper_model:
+            wav = out.with_suffix(".wav")
+            text_file = out.with_suffix(".txt")
+            text_file.write_text(text)
+            _run([sys.executable, "-m", "piper", "-m", self.piper_model, "-i", str(text_file), "-f", str(wav)])
+            return wav
         if self.dry_run:
             # Silent placeholder timed like real speech, so the whole pipeline runs offline.
             seconds = max(1.5, len(text.split()) / WORDS_PER_SECOND)

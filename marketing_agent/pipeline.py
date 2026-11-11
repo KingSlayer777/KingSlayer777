@@ -90,7 +90,7 @@ def handle_decision(svc: Services, brand: Brand, post_id: int, action: str) -> s
     when = next_slot(brand.post_times_utc)
     try:
         result = svc.publisher.publish(post["caption"], f"{svc.settings.public_base_url}/media/{post_id}.mp4",
-                                       brand.platforms, script.title, when)
+                                       brand.platforms, script.title, when, channel_ids=brand.buffer_channel_ids)
         svc.store.update(post_id, status="published", publish_result=json.dumps(result)[:4000])
         return f"Post #{post_id} approved and scheduled for {when:%Y-%m-%d %H:%M} UTC on {', '.join(brand.platforms)}."
     except Exception as exc:

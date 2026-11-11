@@ -17,7 +17,7 @@ class RefusalError(RuntimeError):
 
 
 class ClaudeLLM:
-    def __init__(self, api_key: str, model: str = "claude-opus-5-5", effort: str = "medium"):
+    def __init__(self, api_key: str, model: str = "claude-haiku-5-5", effort: str = "medium"):
         import anthropic
 
         self._client = anthropic.Anthropic(api_key=api_key)
@@ -25,17 +25,21 @@ class ClaudeLLM:
         self.effort = effort
 
     def structured(self, system: str, prompt: str, schema: type[T]) -> T:
-        response = self._client.beta.messages.parse(
+        request = dict(
             model=self.model,
             max_tokens=16000,
-            # If a safety classifier declines, the API retries on a fallback model.
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
             output_config={"effort": self.effort},
             output_format=schema,
             system=system,
             messages=[{"role": "user", "content": prompt}],
         )
+        if self.model.startswith("claude-haiku"):
+            # Haiku has no server-side refusal fallback; a refusal is reported below.
+            response = self._client.messages.parse(**request)
+        else:
+            # If a safety classifier declines, the API retries on a fallback model.
+            response = self._client.beta.messages.parse(
+                betas=["server-side-fallback-2026-07-01"], fallbacks="default", **request)
         if response.stop_reason == "refusal":
             raise RefusalError(f"Claude declined the request: {response.stop_details}")
         if response.parsed_output is None:

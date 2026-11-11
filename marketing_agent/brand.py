@@ -17,6 +17,7 @@ class Brand(BaseModel):
     offers: list[str] = Field(default_factory=list)
     banned_claims: list[str] = Field(default_factory=list)
     platforms: list[str] = Field(default_factory=lambda: ["tiktok", "instagram", "facebook", "youtube"])
+    buffer_channel_ids: dict[str, str] = Field(default_factory=dict, description="platform -> Buffer channel id")
     videos_per_day: int = 2
     post_times_utc: list[str] = Field(default_factory=lambda: ["17:00", "23:00"])
     discount_percent: int = 10

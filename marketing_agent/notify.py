@@ -7,6 +7,8 @@ import hmac
 import html
 import json
 import logging
+import smtplib
+from email.message import EmailMessage
 from pathlib import Path
 
 import requests
@@ -36,6 +38,15 @@ def send_email(s: Settings, subject: str, body_html: str) -> str:
         path.write_text(body_html)
         log.info("[dry-run] Email saved to %s", path)
         return str(path)
+    if s.smtp_host and s.smtp_password:  # e.g. Gmail with an app password (free)
+        msg = EmailMessage()
+        msg["Subject"], msg["From"], msg["To"] = subject, s.email_from, s.email_to
+        msg.set_content("This email needs an HTML-capable mail app.")
+        msg.add_alternative(body_html, subtype="html")
+        with smtplib.SMTP_SSL(s.smtp_host, s.smtp_port, timeout=30) as smtp:
+            smtp.login(s.smtp_user or s.email_from, s.smtp_password)
+            smtp.send_message(msg)
+        return "smtp"
     r = requests.post(
         "https://api.resend.com/emails",
         headers={"Authorization": f"Bearer {s.resend_key}"},

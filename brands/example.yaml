@@ -9,6 +9,11 @@ offers:
 banned_claims:
   - lifetime warranty
 platforms: [tiktok, instagram, facebook, youtube]
+# Buffer channel ids (Buffer free plan: up to 3 channels). Platforms without an id are skipped.
+buffer_channel_ids:
+  tiktok: ""
+  instagram: ""
+  youtube: ""
 videos_per_day: 2
 post_times_utc: ["17:00", "23:00"]
 discount_percent: 10

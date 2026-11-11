@@ -24,8 +24,10 @@ def build_services(settings, llm=None) -> Services:
         store=Store(settings.db_path),
         llm=llm,
         shopify=Shopify(settings.shopify_domain, settings.shopify_token, settings.dry_run("shopify")),
-        voice=Voice(settings.elevenlabs_key, settings.elevenlabs_voice, settings.dry_run("voice")),
-        publisher=Publisher(settings.ayrshare_key, settings.dry_run("publish")),
+        voice=Voice(settings.elevenlabs_key, settings.elevenlabs_voice, settings.dry_run("voice"),
+                    piper_model=settings.piper_model),
+        publisher=Publisher(settings.buffer_key or settings.ayrshare_key, settings.dry_run("publish"),
+                            backend="buffer" if settings.buffer_key else "ayrshare"),
     )
 
 

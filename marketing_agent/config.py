@@ -25,14 +25,20 @@ def _load_dotenv(path: Path) -> None:
 class Settings:
     data_dir: Path
     brands_dir: Path
-    model: str = "claude-opus-5-5"
+    model: str = "claude-haiku-5-5"
     anthropic_key: str = ""
     shopify_domain: str = ""
     shopify_token: str = ""
     elevenlabs_key: str = ""
     elevenlabs_voice: str = ""
+    piper_model: str = ""
     ayrshare_key: str = ""
+    buffer_key: str = ""
     resend_key: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 465
+    smtp_user: str = ""
+    smtp_password: str = ""
     email_to: str = ""
     email_from: str = ""
     public_base_url: str = "http://localhost:8787"
@@ -55,11 +61,14 @@ class Settings:
         needed = {
             "claude": [self.anthropic_key],
             "shopify": [self.shopify_domain, self.shopify_token],
-            "voice": [self.elevenlabs_key, self.elevenlabs_voice],
-            "publish": [self.ayrshare_key],
-            "email": [self.resend_key, self.email_to, self.email_from],
-        }[service]
-        return not all(needed)
+        }
+        if service == "voice":
+            return not (self.piper_model or (self.elevenlabs_key and self.elevenlabs_voice))
+        if service == "publish":
+            return not (self.buffer_key or self.ayrshare_key)
+        if service == "email":
+            return not (self.email_to and self.email_from and (self.resend_key or (self.smtp_host and self.smtp_password)))
+        return not all(needed[service])
 
 
 def load_settings(root: Path | None = None) -> Settings:
@@ -69,14 +78,20 @@ def load_settings(root: Path | None = None) -> Settings:
     s = Settings(
         data_dir=Path(env("MARKETING_DATA_DIR", str(root / "data"))),
         brands_dir=Path(env("MARKETING_BRANDS_DIR", str(root / "brands"))),
-        model=env("MARKETING_MODEL", "claude-opus-5-5"),
+        model=env("MARKETING_MODEL", "claude-haiku-5-5"),
         anthropic_key=env("ANTHROPIC_API_KEY", ""),
         shopify_domain=env("SHOPIFY_STORE_DOMAIN", ""),
         shopify_token=env("SHOPIFY_ADMIN_TOKEN", ""),
         elevenlabs_key=env("ELEVENLABS_API_KEY", ""),
         elevenlabs_voice=env("ELEVENLABS_VOICE_ID", ""),
+        piper_model=env("PIPER_MODEL", ""),
         ayrshare_key=env("AYRSHARE_API_KEY", ""),
+        buffer_key=env("BUFFER_API_KEY", ""),
         resend_key=env("RESEND_API_KEY", ""),
+        smtp_host=env("SMTP_HOST", ""),
+        smtp_port=int(env("SMTP_PORT", "465")),
+        smtp_user=env("SMTP_USER", ""),
+        smtp_password=env("SMTP_PASSWORD", ""),
         email_to=env("APPROVAL_EMAIL_TO", ""),
         email_from=env("APPROVAL_EMAIL_FROM", ""),
         public_base_url=env("PUBLIC_BASE_URL", "http://localhost:8787").rstrip("/"),
